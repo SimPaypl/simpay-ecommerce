@@ -79,7 +79,8 @@ final class TransactionBuilder
 
     public function setDescription(string $description): self
     {
-        $this->description = $description;
+        // The API rejects descriptions longer than 64 characters with 422.
+        $this->description = mb_substr($description, 0, 64);
         return $this;
     }
 
@@ -114,8 +115,9 @@ final class TransactionBuilder
 
     public function setAntifraud(?string $systemId = null, ?string $userAgent = null): self
     {
-        $this->antifraudSystemId = $systemId;
-        $this->antifraudUserAgent = $userAgent;
+        // In-app browsers (e.g. Facebook) send user agents longer than the API limit of 255.
+        $this->antifraudSystemId = $systemId !== null ? mb_substr($systemId, 0, 64) : null;
+        $this->antifraudUserAgent = $userAgent !== null ? mb_substr($userAgent, 0, 255) : null;
         return $this;
     }
 
